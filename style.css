@@ -1,0 +1,27 @@
+*{
+    margin:0;
+    padding: 0;
+    box-sizing: border-box;
+    border: none;
+    font-family: 'Poppins','sans-serif';
+    list-style: none;
+}
+body{
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+.container{
+   background-color: aquamarine;
+   margin-top: 20vh;
+}
+.log{
+    display: flex;
+    gap: 20px;
+}
+form{
+    display: none;
+}
+form.active{
+    display: block;
+}
