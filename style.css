@@ -12,15 +12,73 @@ body{
     align-items: flex-start;
 }
 .container{
-   background-color: aquamarine;
+   background-color: #E5E4E2;
    margin-top: 20vh;
+   width:100%;
+   max-width: 800px;
+   padding:20px;
+   border-radius: 30px;
+   position: relative;
 }
-.log{
-    display: flex;
-    gap: 20px;
+#add-btn{
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    border-radius: 10px;
+    color: white;
+    background-color: rgb(81, 82, 180);
+    font-size: 20px;
+    padding:10px;
 }
+.transactions{
+    margin-top: 30px;
+    background-color: rgb(201, 202, 214);
+    width:100%;
+    border-collapse: collapse;
+
+}
+.transactions th{
+    font-weight: 500;
+    font-size: 15px;
+    text-align: center;
+}
+.transactions td{
+    text-align: center;
+    padding:5px 0;
+}
+
 form{
     display: none;
+    margin-top: 20px;
+}
+
+form input, form select{
+    width:200px;
+    height: 40px;
+    font-size: 15px;
+    padding: 5px;
+    border-radius: 5px;
+    border:1px solid rgb(111, 112, 163);
+}
+form select{
+     width:100px;
+    
+
+}
+.inputs{
+    display: flex;
+    gap:20px;
+}
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+    width: 100px;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
 }
 form.active{
     display: block;

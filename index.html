@@ -17,42 +17,52 @@
   </head>
   <body>
     <div class="container">
-      <h2>Balance: <span id="current-balance"></span></h2>
-      <div class="log">
-        <div class="expenses-log">
-          <form action="" id="input-form">
-            <label for="amount">Amount:</label>
-            <input
-              type="number"
-              name="amount"
-              placeholder="enter amount of money here"
-            />
-            <label for="amount">Reason:</label>
-            <input type="text" name="reason" placeholder="enter reason here" />
-          </form>
-          <button id="add-btn">add expense</button>
-          <ul>
-            <li>paying for meal .</li>
-          </ul>
-        </div>
+      <h2>Balance: <span id="balance"></span></h2>
 
-        <div class="income-log">
-          <form action="" id="input-form">
-            <label for="amount">Amount:</label>
+      <form action="" id="input-form">
+        <div class="inputs">
+          <label for="type"
+            >Type:
+            <select name="type" id="">
+              <option value="expense" selected>expense</option>
+              <option value="earning">earning</option>
+            </select>
+          </label>
+          <!--future update : add currency converter-->
+          <label for="amount"
+            >Amount:
             <input
               type="number"
               name="amount"
-              placeholder="enter amount of money here"
+              min="0"
+              step="0.01"
+              placeholder="0.00"
+              required
             />
-            <label for="amount">Reason:</label>
-            <input type="text" name="reason" placeholder="enter reason here" />
-          </form>
-          <button id="add-btn">add income</button>
-          <ul>
-            <li>paying for meal .</li>
-          </ul>
+          </label>
+          <label for="reason"
+            >Reason:
+            <input
+              type="text"
+              name="reason"
+              placeholder="enter reason here"
+              required
+          /></label>
+          <button type="submit">add to list</button>
         </div>
-      </div>
+      </form>
+      <button id="add-btn"><i class="fa-solid fa-plus"></i></button>
+      <table class="transactions">
+        <thead>
+          <tr>
+            <th>Kind</th>
+            <th>Amount</th>
+            <th>Reason</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
     </div>
 
     <script src="script.js"></script>
