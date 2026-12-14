@@ -29,6 +29,7 @@ body{
     background-color: rgb(81, 82, 180);
     font-size: 20px;
     padding:10px;
+    cursor: pointer;
 }
 .transactions{
     margin-top: 30px;
@@ -42,11 +43,25 @@ body{
     font-size: 15px;
     text-align: center;
 }
+.transactions tr{
+    cursor: pointer;
+}
+.transactions tr:hover .xmark{
+     visibility: visible;
+}
+
+
+
 .transactions td{
     text-align: center;
     padding:5px 0;
+    
 }
-
+.xmark{
+    font-size: 10px;
+    padding: 10px;
+    visibility:hidden;
+}
 form{
     display: none;
     margin-top: 20px;
