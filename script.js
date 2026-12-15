@@ -3,6 +3,7 @@ const form=document.getElementById("input-form");
 const  balanceText=document.getElementById("balance");
 const clearHistory=document.getElementById("clear");
 const categoryInput=document.getElementById("category-input");
+const  transactionKind=document.getElementById("type");
 let tBody=document.getElementById("table-body");
 let transactions=JSON.parse(localStorage.getItem("transactions"))||[];
 let currentBalance=Number(renderTransactions());
@@ -10,11 +11,11 @@ let currentBalance=Number(renderTransactions());
 let idCounter=0;
 balanceText.innerHTML=currentBalance.toFixed(2);
 
-categoryInput.addEventListener("click",function(){
-         let type=document.getElementById("type").value;
+transactionKind.addEventListener("change",function(){
+         console.log("fire");
          
         
-         if(type==="expense"){
+         if(transactionKind==="expense"){
             categoryInput.innerHTML=`
                                   <option value="">select</option>
                                   <option value="food">Food&Drinks</option>
