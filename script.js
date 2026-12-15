@@ -1,15 +1,53 @@
 const addBtn=document.getElementById("add-btn");
 const form=document.getElementById("input-form");
 const  balanceText=document.getElementById("balance");
-const tBody=document.getElementById("table-body");
+const clearHistory=document.getElementById("clear");
+const categoryInput=document.getElementById("category-input");
+let tBody=document.getElementById("table-body");
 let transactions=JSON.parse(localStorage.getItem("transactions"))||[];
-let currentBalance=renderTransactions();
+let currentBalance=Number(renderTransactions());
 
-balanceText.innerHTML=`${currentBalance.toFixed(2)}`;
+let idCounter=0;
+balanceText.innerHTML=currentBalance.toFixed(2);
+
+categoryInput.addEventListener("click",function(){
+         let type=document.getElementById("type").value;
+         
+        
+         if(type==="expense"){
+            categoryInput.innerHTML=`
+                                  <option value="">select</option>
+                                  <option value="food">Food&Drinks</option>
+                                  <option value="transport">Transport</option>
+                                  <option value="rent">Rent</option>
+                                  <option value="utility">Utilites</option>
+                                  <option value="clothe">Clothes&Shoe</option>`
+
+
+         }
+         else{
+             categoryInput.innerHTML=`
+                                  <option value="">select</option>
+                                 <option value="salary">Salary</option>
+                                  <option value="stock">stock</option>
+                                  <option value="gift">Gift</option>`
+         
+         }
+})
+
+
+
+
+
 
 
 
 addBtn.addEventListener("click",()=>form.classList.add("active"));
+clearHistory.addEventListener("click",()=>{
+          transactions=[];
+          tBody.innerHTML="";
+          saveTransactions();
+   })
 
 form.addEventListener("submit",function(event){
      event.preventDefault();
@@ -17,35 +55,32 @@ form.addEventListener("submit",function(event){
      let tRow=document.createElement("tr");
 
      let sign=formData.get("type")==="expense"?"-":"+";
-     if(sign==="-"){
-        
-        currentBalance-=Number(formData.get("amount"));
-        tRow.style.backgroundColor="#FBCEB1";
-       
-     }else{
-       
-        currentBalance+=Number(formData.get("amount"));
-        tRow.style.backgroundColor="#93C572";
-      
-     }
-      balanceText.innerHTML=`${currentBalance.toFixed(2)}`;
+     setBackgroundColor(tRow,sign);
+     calculateCurrentBalance(sign,Number(formData.get("amount")));
+     
+     balanceText.innerHTML=currentBalance.toFixed(2);
 
-     tRow.innerHTML=`<td>${sign}</td>  
-                    <td>${Number(formData.get("amount")).toFixed(2)}</td>   
+     tRow.innerHTML=`<td>${idCounter}</td>
+                    <td>${sign}</td>  
+                    <td>${Number(formData.get("amount")).toFixed(2)}</td>
+                    <td>${formData.get("category")}</td>    
                     <td>${formData.get("reason")}</td>         
                     <td>${new Date().toLocaleDateString()}</td>
                     <td><i class="fa-solid fa-xmark xmark"></i></td>`;
+
       
       let transaction={
-               sign:tRow.cells[0].textContent,
-               amount:tRow.cells[1].textContent,
-               reason:tRow.cells[2].textContent,
-               date:tRow.cells[3].textContent,
-               undoSign:tRow.cells[4].textContent
+               id:idCounter,
+               kind:tRow.cells[1].textContent,
+               amount:Number(tRow.cells[2].textContent).toFixed(2),
+               category:tRow.cells[3].textContent,
+               reason:tRow.cells[4].textContent,
+               date:tRow.cells[5].textContent,
+               xMark:tRow.cells[6].innerHTML,
       }
       transactions.push(transaction);
       saveTransactions();
-     
+      idCounter++;
    
 
 
@@ -53,30 +88,59 @@ form.addEventListener("submit",function(event){
 
     
      tBody.appendChild(tRow);
-     tRow.cells[4].addEventListener("click",function(){
-            enableUndo(tRow);
-           tBody.removeChild(tRow); 
-           
-         });
+     activateDeleteBtn(tRow);
      form.classList.remove("active");
      form.reset();
 })
 
+function activateDeleteBtn(tRow){
+    tRow.cells[6].addEventListener("click",function(){
+            undoBalance(tRow);
+           tBody.removeChild(tRow); 
+           deleteTransaction(tRow);
 
-function enableUndo(tRow){
+           saveTransactions();
+           
+         });
+}
+
+
+
+function undoBalance(tRow){
       const  tds=tRow.querySelectorAll("td");
       
-      if(tds[0].textContent==="+"){
+      if(tds[1].textContent==="+"){
         
-         currentBalance-=Number(tds[1].textContent);
+         currentBalance-=Number(tds[2].textContent);
 
       }
       else{
-         currentBalance+=Number(tds[1].textContent);
+         
+        currentBalance+=Number(tds[2].textContent);
       }
-      balanceText.innerHTML=`${currentBalance.toFixed(2)}`;
-      
+      balanceText.innerHTML=currentBalance.toFixed(2);
+}
+function deleteTransaction(tRow){
+      transactions=transactions.filter(transaction=>transaction.id!==Number(tRow.cells[0].textContent));
+}
 
+
+function setBackgroundColor(tRow,sign){
+   if(sign==="-"){
+        tRow.classList.add("expense");
+       
+     }else{
+        tRow.classList.add("income");
+     }
+}
+function calculateCurrentBalance(sign,amount){
+    if(sign==="-"){
+        currentBalance-=amount;
+        
+     }else{
+        currentBalance+=amount;
+     }
+   
 
 }
 function saveTransactions(){
@@ -85,26 +149,36 @@ function saveTransactions(){
 }
 
 function renderTransactions(){
-   let balance=0.00;
+   let balance=0;
    if(transactions.length>0){
 
    
         transactions.forEach(transaction => {
          let tRow=document.createElement("tr");
-         tRow.innerHTML=`<td>${transaction.sign}</td>  
-                    <td>${Number(transaction.amount).toFixed(2)}</td>   
+         tRow.innerHTML=` <td>${transaction.id}</td>
+                      <td>${transaction.kind}</td>  
+                    <td>${transaction.amount}</td>  
+                   <td>${transaction.category}</td>
                     <td>${transaction.reason}</td>         
                     <td>${transaction.date}</td>
-                    <td>${transaction.undoSign}</td>`;
-          tBody.appendChild(tRow);
-          if(transaction.sign==="+"){
-             balance+=Number(transaction.amount).toFixed(2);
+                    <td>${transaction.xMark}</td>`;
+
+         activateDeleteBtn(tRow);
+         setBackgroundColor(tRow,transaction.kind);          
+         tBody.appendChild(tRow);
+
+          if(transaction.kind==="+"){
+            
+             balance+=Number(transaction.amount);
           }
           else{
-              balance-=Number(transaction.amount).toFixed(2);
+              balance-=Number(transaction.amount);
           }
+         
+         
          });
       }
-   return balance;
+      
+   return balance.toFixed(2);
 
 }

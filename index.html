@@ -23,11 +23,17 @@
         <div class="inputs">
           <label for="type"
             >Type:
-            <select name="type" id="">
+            <select name="type" id="type">
               <option value="expense" selected>expense</option>
               <option value="earning">earning</option>
             </select>
           </label>
+
+          <label for="category"
+            >category:
+            <select name="category" id="category-input"></select>
+          </label>
+
           <!--future update : add currency converter-->
           <label for="amount"
             >Amount:
@@ -42,11 +48,7 @@
           </label>
           <label for="reason"
             >Reason:
-            <input
-              type="text"
-              name="reason"
-              placeholder="enter reason here"
-              required
+            <input type="text" name="reason" placeholder="enter reason here"
           /></label>
           <button type="submit">add to list</button>
         </div>
@@ -57,12 +59,14 @@
           <tr>
             <th>Kind</th>
             <th>Amount</th>
+            <th>category</th>
             <th>Reason</th>
             <th>Date</th>
           </tr>
         </thead>
         <tbody id="table-body"></tbody>
       </table>
+      <button id="clear">clear history</button>
     </div>
 
     <script src="script.js"></script>
