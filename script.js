@@ -1,9 +1,24 @@
+const homePage=document.querySelector(".home");
+const filterPage=document.querySelector(".filter");
+
+const filter=document.getElementById("filter");
+const filterCategoryText=document.getElementById("filter-category-text");
+const filterMenu=document.getElementById("filter-menu");
+const allExpenseFilter=document.getElementById("all-expense-filter");
+const allEarningFilter=document.getElementById("all-earning-filter");
+const customFilter=document.getElementById("custom-filter");
+const customFilterForm=document.getElementById("custom-filter-form");
+const ftbody=document.getElementById("filtered-table-body");
+let isAllExpenseFilterEnabled=false;
+let isAllEarningFilterEnabled=false;
+
 const addBtn=document.getElementById("add-btn");
-const form=document.getElementById("input-form");
+const form=document.getElementById("new-tn-input-form");
 const  balanceText=document.getElementById("balance");
 const clearHistory=document.getElementById("clear");
 const categoryInput=document.getElementById("category-input");
 const  transactionKind=document.getElementById("type");
+
 let tBody=document.getElementById("table-body");
 let transactions=JSON.parse(localStorage.getItem("transactions"))||[];
 let currentBalance=Number(renderTransactions());
@@ -12,12 +27,11 @@ let idCounter=0;
 balanceText.innerHTML=currentBalance.toFixed(2);
 
 transactionKind.addEventListener("change",function(){
-         console.log("fire");
          
         
-         if(transactionKind==="expense"){
+         if(transactionKind.value==="expense"){
             categoryInput.innerHTML=`
-                                  <option value="">select</option>
+                                  <option value="" selected disabled></option>
                                   <option value="food">Food&Drinks</option>
                                   <option value="transport">Transport</option>
                                   <option value="rent">Rent</option>
@@ -25,15 +39,84 @@ transactionKind.addEventListener("change",function(){
                                   <option value="clothe">Clothes&Shoe</option>`
 
 
-         }
-         else{
+      }
+        else{
              categoryInput.innerHTML=`
-                                  <option value="">select</option>
+                                  <option value="" selected disabled></option>
                                  <option value="salary">Salary</option>
                                   <option value="stock">stock</option>
                                   <option value="gift">Gift</option>`
          
-         }
+         
+}})
+filter.addEventListener("click",()=>{
+       filterMenu.classList.toggle("active");
+
+})
+allExpenseFilter.addEventListener("click",()=>{
+      if(filterPage.classList.contains("active")&&isAllExpenseFilterEnabled===true){
+         filterMenu.classList.remove("active");
+         return;
+      }
+      else if(filterPage.classList.contains("active")&&isAllEarningFilterEnabled===true){
+            ftbody.innerHTML="";
+      }
+       
+       homePage.classList.remove("active");
+       filterPage.classList.add("active");
+       filterCategoryText.textContent="All Expenses";
+       transactions.forEach(transaction=>{
+          
+          if(transaction.kind==="-"){
+             let ftr=document.createElement("tr");
+           
+             ftr.innerHTML=`<td>${transaction.amount}</td>
+                           <td>${transaction.reason}</td>
+                           <td>${transaction.date}</td>
+                           `
+              ftr.style.backgroundColor="#FBCEB1";
+           
+            ftbody.appendChild(ftr);             
+          }
+         });
+         isAllExpenseFilterEnabled=true;
+         isAllEarningFilterEnabled=false;
+         filterMenu.classList.remove("active");
+})
+allEarningFilter.addEventListener("click",()=>{
+       if(filterPage.classList.contains("active")&&isAllEarningFilterEnabled===true){
+         filterMenu.classList.remove("active");
+         return;
+      }
+      else if(filterPage.classList.contains("active")&&isAllExpenseFilterEnabled===true){
+            ftbody.innerHTML="";
+           
+
+      }
+      
+       homePage.classList.remove("active");
+       filterPage.classList.add("active");
+       filterCategoryText.textContent="All Earning";
+       transactions.forEach(transaction=>{
+          
+          if(transaction.kind==="+"){
+             let ftr=document.createElement("tr");
+           
+             ftr.innerHTML=`<td>${transaction.amount}</td>
+                           <td>${transaction.reason}</td>
+                           <td>${transaction.date}</td>
+                           `
+              ftr.style.backgroundColor="#93C572";
+           
+            ftbody.appendChild(ftr);             
+          }
+         });
+         isAllEarningFilterEnabled=true;
+         isAllExpenseFilterEnabled=false;
+         filterMenu.classList.remove("active");
+})
+customFilter.addEventListener("click",()=>{
+       customFilterForm.classList.add("active");
 })
 
 
@@ -41,9 +124,8 @@ transactionKind.addEventListener("change",function(){
 
 
 
+addBtn.addEventListener("click",()=>{form.classList.add("active")});
 
-
-addBtn.addEventListener("click",()=>form.classList.add("active"));
 clearHistory.addEventListener("click",()=>{
           transactions=[];
           tBody.innerHTML="";
