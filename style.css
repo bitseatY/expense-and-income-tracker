@@ -34,6 +34,7 @@
     gap:10px;
     position: fixed;
     top:0;left: 0;right: 0;
+    z-index: 1000;
 
 }
 .navbar button {
@@ -47,24 +48,26 @@
     flex-direction: column;
     gap:10px;
     position: relative;
+    z-index: 1000;
 }
 .filter-dropdown{
    display: none;
    position: absolute;
    top:100%;
-   z-index: 1000;
    border: .5px solid black;
+  
 }
 .filter-dropdown.active{
     display: flex;
     flex-direction: column;
 }
-.filter-dropdown button{
+.filter-dropdown .option{
    font-size: 15px;
    background-color: white;
    color: black;
+   cursor: pointer;
 }
-.filter-dropdown button:hover{
+.filter-dropdown .option:hover{
    
    background-color:rgb(81, 82, 180); 
    color: white;
@@ -79,9 +82,37 @@
     display: none;
     position: absolute;
     left: 100%;
+    top:0;
+    background-color:#2F4F4F;
+    color: white;
+    border-radius: 5px;
+    padding:10px;
+    width: 400px;
 }
+.custom-filter-form div{
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+}
+
 .custom-filter-form.active{
-    display: block;
+    display: flex;
+    flex-direction: column;
+    gap:10px;
+
+    
+
+}
+.custom-filter-form select,.custom-filter-form input ,#max-amount ,#min-amount{
+    width: 50%;
+}
+.filter-btn{
+    text-align: center;
+    border-radius: 3px;
+    background-color:white ;
+    color:black;
+    padding: 3px;
+    cursor: pointer;
 }
 
 
@@ -169,14 +200,14 @@
     display: flex;
     gap:20px;
 }
-.tn-input-form  input[type="number"] {
+input[type="number"] {
     -moz-appearance: textfield;
     appearance: textfield;
     width: 100px;
 }
 
-.tn-input-form input[type="number"]::-webkit-inner-spin-button,
-.tn-input-form  input[type="number"]::-webkit-outer-spin-button {
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
       -webkit-appearance: none;
        margin: 0;
 }
