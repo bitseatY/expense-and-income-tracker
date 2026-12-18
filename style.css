@@ -159,7 +159,7 @@
     background-color:#93C572;
 }
 
-.transactions tr:hover .xmark{
+.transactions tr:hover .xmark, .filtered-transactions tr:hover .xmark{
      visibility: visible;
 }
 
@@ -175,7 +175,7 @@
     padding: 10px;
     visibility:hidden;
 }
-.transactions tr td:first-child{
+.transactions tr td:first-child, .filtered-transactions tr td:first-child{
     display: none;
 }
 .tn-input-form{

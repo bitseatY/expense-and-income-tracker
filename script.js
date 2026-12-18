@@ -41,62 +41,51 @@ const clearHistory=document.getElementById("clear");
 
 
 let transactions=JSON.parse(localStorage.getItem("transactions"))||[];
-let currentBalance=Number(renderTransactions()); //all transactions saved in local storage must be calculated to find current balance.
 
 
-let idCounter=0;
-balanceText.innerHTML=currentBalance.toLocaleString("en-US",{
-                 maximumFractionDigits:2,
-                 minimumFractionDigits:2
-})
+let currentBalance=Number(renderTransactionsFromLocalStorage()); //all transactions saved in local storage must be calculated to find current balance.
+
+
+balanceText.innerHTML=formatNumber(currentBalance);
 
 form.addEventListener("submit",function(event){
+     
      event.preventDefault();
      const formData=new FormData(form);
      let tRow=document.createElement("tr");
+     let idCounter=transactions.length+1;
 
      let sign=getSign(formData.get("type"));
      setBackgroundColor(tRow,sign);
      calculateCurrentBalance(sign,Number(formData.get("amount")));
      
-     balanceText.innerHTML=currentBalance.toFixed(2);
-
+     balanceText.innerHTML=formatNumber(currentBalance);
+    
      tRow.innerHTML=`<td>${idCounter}</td>
                     <td>${sign}</td> 
-
-                    <td>${Number(formData.get("amount")).toLocaleString("en-US",{
-                                 maximumFractionDigits:2,
-                                 minimumFractionDigits:2
-                    })}</td>
-                    
+                    <td>${formatNumber(Number(formData.get("amount")))}</td>
                     <td>${formData.get("category")}</td>    
                     <td>${formData.get("reason")}</td>         
                     <td>${new Date().toLocaleDateString()}</td>
                     <td><i class="fa-solid fa-xmark xmark"></i></td>`;
-
-      
+     
+     
       let transaction={
                id:idCounter,
                kind:tRow.cells[1].textContent,
-               amount:Number(tRow.cells[2].textContent).toFixed(2),
+               amount:Number(formData.get("amount")),
                category:tRow.cells[3].textContent,
                reason:tRow.cells[4].textContent,
                date:tRow.cells[5].textContent,
                xMark:tRow.cells[6].innerHTML,
       }
+      
       transactions.push(transaction);
       saveTransactions();
-      idCounter++;
-   
-
-
-
-
-    
-     tBody.appendChild(tRow);
-     activateDeleteBtn(tRow);
-     form.classList.remove("active");
-     form.reset();
+      tBody.appendChild(tRow);
+      activateDeleteBtn(tRow);
+      form.classList.remove("active");
+      form.reset();
 })
      
 //list of categories in form change when type changes from expense to earning or viceversal
@@ -120,6 +109,7 @@ filter.addEventListener("click",()=>{
        filterMenu.classList.toggle("active");
 
 })
+
 allExpenseFilter.addEventListener("click",()=>{
       if(filterPage.classList.contains("active")&&isAllExpenseFilterEnabled===true){
          filterMenu.classList.remove("active");
@@ -132,20 +122,8 @@ allExpenseFilter.addEventListener("click",()=>{
        homePage.classList.remove("active");
        filterPage.classList.add("active");
        filterCategoryText.textContent="All Expenses";
-       transactions.forEach(transaction=>{
-          
-          if(transaction.kind==="-"){
-             let ftr=document.createElement("tr");
-           
-             ftr.innerHTML=`<td>${transaction.amount}</td>
-                           <td>${transaction.reason}</td>
-                           <td>${transaction.date}</td>
-                           `
-              ftr.style.backgroundColor="#FBCEB1";
-           
-            ftbody.appendChild(ftr);             
-          }
-         });
+        let filteredTransaction=transactions.filter(transaction=>transaction.kind==="-");
+        renderTransactions(filteredTransaction,ftbody);
          isAllExpenseFilterEnabled=true;
          isAllEarningFilterEnabled=false;
          filterMenu.classList.remove("active");
@@ -158,26 +136,13 @@ allEarningFilter.addEventListener("click",()=>{
       else if(filterPage.classList.contains("active")&&isAllExpenseFilterEnabled===true){
             ftbody.innerHTML="";
            
-
       }
       
        homePage.classList.remove("active");
        filterPage.classList.add("active");
        filterCategoryText.textContent="All Earning";
-       transactions.forEach(transaction=>{
-          
-          if(transaction.kind==="+"){
-             let ftr=document.createElement("tr");
-           
-             ftr.innerHTML=`<td>${transaction.amount}</td>
-                           <td>${transaction.reason}</td>
-                           <td>${transaction.date}</td>
-                           `
-              ftr.style.backgroundColor="#93C572";
-           
-            ftbody.appendChild(ftr);             
-          }
-         });
+       let filteredTransaction=transactions.filter(transaction=>transaction.kind==="+");
+        renderTransactions(filteredTransaction,ftbody);
          isAllEarningFilterEnabled=true;
          isAllExpenseFilterEnabled=false;
          filterMenu.classList.remove("active");
@@ -195,6 +160,7 @@ customFilterForm.addEventListener("submit",function(event){
       if(formData.get("type")!==""){
           filteredTransaction=filterByTnType(formData.get("type"));  
       }
+      /*
       if(formData.get("custom-filter-category")!==""){
          filteredTransaction=filterByTnCategory(formData.get("custom-filter-category"));
       }
@@ -203,7 +169,7 @@ customFilterForm.addEventListener("submit",function(event){
       }
       if(formData.get("min-amount")!==""&&formData.get("max-amount")){
          filteredTransaction=filterByTnAmountRange(formData.get("min-amount"),formData.get("max-amount"));
-      }
+      }*/
       
       
       
@@ -226,15 +192,16 @@ function filterByTnAmountRange(minAmount,maxAmount){
     return transactions.filter(transaction=>transaction.get(amount)>=minAmount&&transaction.get(date)<=maxAmount);
 }
 
+
+
 //all eventlisteners concerning filtering ends here 
 
 //function that makes clicking the x sign in a row to remove the row from table body and from transactions
 function activateDeleteBtn(tRow){
     tRow.cells[6].addEventListener("click",function(){
             undoBalance(tRow);
-           tBody.removeChild(tRow); 
+            tBody.removeChild(tRow); 
            deleteTransaction(tRow);
-
            saveTransactions();
            
          });
@@ -243,47 +210,53 @@ function activateDeleteBtn(tRow){
 function undoBalance(tRow){
       const  tds=tRow.querySelectorAll("td");
       
+      
       if(tds[1].textContent==="+"){
-        
-         currentBalance-=Number(tds[2].textContent);
-
+          currentBalance-=Number((tds[2].textContent).replace(/,/g,""));
       }
       else{
-         
-        currentBalance+=Number(tds[2].textContent);
+          currentBalance+=Number((tds[2].textContent).replace(/,/g,""));
       }
-      balanceText.innerHTML=currentBalance.toFixed(2);
+      balanceText.innerHTML=formatNumber(currentBalance);
 }
 
 //recreates table from transaction objects stored in local storage and returns currentbalance
-function renderTransactions(){
-   let balance=0;
-   if(transactions.length>0){
+function renderTransactions(tnArray,tnBody){
+   
+   if(tnArray.length>0){
 
    
-        transactions.forEach(transaction => {
+        tnArray.forEach(transaction => {
          let tRow=document.createElement("tr");
          tRow.innerHTML=` <td>${transaction.id}</td>
                       <td>${transaction.kind}</td>  
-                    <td>${Number(transaction.amount).toLocaleString("en-US",{
-                         minimumFractionDigits:2,
-                         maximumFractionDigits:2
-                    })}</td>  
+                    <td>${formatNumber(transaction.amount)}</td>  
                    <td>${transaction.category}</td>
                     <td>${transaction.reason}</td>         
                     <td>${transaction.date}</td>
                     <td>${transaction.xMark}</td>`;
-
+        
          activateDeleteBtn(tRow);
          setBackgroundColor(tRow,transaction.kind);          
-         tBody.appendChild(tRow);
+         tnBody.appendChild(tRow);
 
+      })
+      
+  
+   }
+}
+function renderTransactionsFromLocalStorage(){
+   renderTransactions(transactions,tBody);
+   let balance=0;
+   if(transactions.length>0){
+         transactions.forEach(transaction => {
+         
           if(transaction.kind==="+"){
             
-             balance+=Number(transaction.amount);
+             balance+=transaction.amount;
           }
           else{
-              balance-=Number(transaction.amount);
+              balance-=transaction.amount;
           }
          
          
@@ -291,6 +264,7 @@ function renderTransactions(){
       }
       
    return balance.toFixed(2);
+
 
 }
 
@@ -323,6 +297,12 @@ function setBackgroundColor(tRow,sign){
      }else{
         tRow.classList.add("income");
      }
+}
+function formatNumber(number){
+  return  number.toLocaleString("en-US",{
+                                 maximumFractionDigits:2,
+                                 minimumFractionDigits:2
+                    });
 }
 
 function listCategories(tnType,tnCategoryList){
