@@ -152,10 +152,10 @@
 .transactions tr{
     cursor: pointer;
 }
-.transactions tr.expense{
+tr.expense{
     background-color:#FBCEB1;
 }
-.transactions tr.income{
+tr.income{
     background-color:#93C572;
 }
 

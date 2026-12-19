@@ -33,7 +33,7 @@ let isAllEarningFilterEnabled=false;
 const form=document.getElementById("new-tn-input-form");
 const categoryInput=document.getElementById("category-input");
 const  typeInput=document.getElementById("type");
-let tBody=document.getElementById("table-body");
+let mainTableBody=document.getElementById("table-body");
 
 const addBtn=document.getElementById("add-btn");
 const  balanceText=document.getElementById("balance");
@@ -82,7 +82,7 @@ form.addEventListener("submit",function(event){
       
       transactions.push(transaction);
       saveTransactions();
-      tBody.appendChild(tRow);
+      mainTableBody.appendChild(tRow);
       activateDeleteBtn(tRow);
       form.classList.remove("active");
       form.reset();
@@ -97,7 +97,9 @@ addBtn.addEventListener("click",()=>{form.classList.toggle("active")});
 
 clearHistory.addEventListener("click",()=>{
           transactions=[];
-          tBody.innerHTML="";
+          mainTableBody.innerHTML="";
+          currentBalance=0.00;
+          balanceText.innerHTML=currentBalance;
           saveTransactions();
    })
 
@@ -123,7 +125,17 @@ allExpenseFilter.addEventListener("click",()=>{
        filterPage.classList.add("active");
        filterCategoryText.textContent="All Expenses";
         let filteredTransaction=transactions.filter(transaction=>transaction.kind==="-");
-        renderTransactions(filteredTransaction,ftbody);
+         if(filteredTransaction.length>0){
+         renderTransactions(filteredTransaction,ftbody);
+         
+        for(const row of ftbody.rows){
+            row.cells[6].addEventListener("click",()=>{
+                ftbody.removeChild(row);
+            })
+            
+         }
+        
+ }
          isAllExpenseFilterEnabled=true;
          isAllEarningFilterEnabled=false;
          filterMenu.classList.remove("active");
@@ -142,7 +154,19 @@ allEarningFilter.addEventListener("click",()=>{
        filterPage.classList.add("active");
        filterCategoryText.textContent="All Earning";
        let filteredTransaction=transactions.filter(transaction=>transaction.kind==="+");
-        renderTransactions(filteredTransaction,ftbody);
+         if(filteredTransaction.length>0){
+         renderTransactions(filteredTransaction,ftbody);
+         
+        for(const row of ftbody.rows){
+            row.cells[6].addEventListener("click",()=>{
+                ftbody.removeChild(row);
+            })
+            
+         }
+        
+      }
+
+
          isAllEarningFilterEnabled=true;
          isAllExpenseFilterEnabled=false;
          filterMenu.classList.remove("active");
@@ -198,26 +222,29 @@ function filterByTnAmountRange(minAmount,maxAmount){
 
 //function that makes clicking the x sign in a row to remove the row from table body and from transactions
 function activateDeleteBtn(tRow){
-    tRow.cells[6].addEventListener("click",function(){
-            undoBalance(tRow);
-            tBody.removeChild(tRow); 
-           deleteTransaction(tRow);
-           saveTransactions();
+   let rowId=tRow.cells[0].textContent;
+   tRow.cells[6].addEventListener("click",function(){
+            undoBalance(rowId);
+            deleteRowFromMainTable(rowId);
+            deleteTransaction(rowId);
+            saveTransactions();
            
          });
 }
 //function that corrects currentbalance after a row removal
-function undoBalance(tRow){
-      const  tds=tRow.querySelectorAll("td");
-      
-      
-      if(tds[1].textContent==="+"){
-          currentBalance-=Number((tds[2].textContent).replace(/,/g,""));
+function undoBalance(rowId){
+      let tRow=findRowById(rowId);
+      if(tRow!==null){
+         const  tds=tRow.querySelectorAll("td");
+          if(tds[1].textContent==="+"){
+              currentBalance-=Number((tds[2].textContent).replace(/,/g,""));
+          }
+         else{
+            currentBalance+=Number((tds[2].textContent).replace(/,/g,""));
+          }
+          balanceText.innerHTML=formatNumber(currentBalance);
       }
-      else{
-          currentBalance+=Number((tds[2].textContent).replace(/,/g,""));
-      }
-      balanceText.innerHTML=formatNumber(currentBalance);
+      
 }
 
 //recreates table from transaction objects stored in local storage and returns currentbalance
@@ -246,7 +273,7 @@ function renderTransactions(tnArray,tnBody){
    }
 }
 function renderTransactionsFromLocalStorage(){
-   renderTransactions(transactions,tBody);
+   renderTransactions(transactions,mainTableBody);
    let balance=0;
    if(transactions.length>0){
          transactions.forEach(transaction => {
@@ -286,8 +313,26 @@ function calculateCurrentBalance(sign,amount){
 
 }
 //function to remove removed row transaction from transactions
-function deleteTransaction(tRow){
-      transactions=transactions.filter(transaction=>transaction.id!==Number(tRow.cells[0].textContent));
+function deleteTransaction(rowId){
+      
+      transactions=transactions.filter(transaction=>transaction.id!==Number(rowId));
+}
+//function to remove row  from main table
+function deleteRowFromMainTable(rowId){
+      let row=findRowById(rowId);
+      if(row!==null){
+         mainTableBody.removeChild(row);
+      }
+   
+}
+function findRowById(rowId){
+    let row;
+   for(const r of mainTableBody.rows){
+      if(r.cells[0].textContent===rowId){
+          row=r;
+          return row;
+      }
+   }
 }
 //function to set background color to expenses and earning separately
 function setBackgroundColor(tRow,sign){
